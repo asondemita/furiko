@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ふりこタイマー</title>
+<style>
+  :root {
+    --bg: #f3f8ff;
+    --card: #ffffff;
+    --ink: #1f2d3d;
+    --sub: #5b6b7c;
+    --main: #1976d2;
+    --main-dark: #0d5aa7;
+    --accent: #ff8f00;
+    --ok: #2e9e5b;
+    --line: #d5e2f0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Hiragino Maru Gothic ProN", "BIZ UDPGothic", "Yu Gothic", "Meiryo", sans-serif;
+    font-size: 18px;
+    line-height: 1.6;
+  }
+  rt { font-size: 0.5em; }
+  header {
+    background: var(--main);
+    color: #fff;
+    padding: 10px 16px;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  header h1 { margin: 0; font-size: 1.5rem; }
+  header p { margin: 0; font-size: 0.9rem; opacity: 0.9; }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 12px;
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 12px;
+  }
+  @media (max-width: 760px) { main { grid-template-columns: minmax(0, 1fr); } }
+  .card {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 16px;
+    padding: 12px;
+  }
+  .card h2 { margin: 0 0 8px; font-size: 1.1rem; color: var(--main-dark); }
+  .wide { grid-column: 1 / -1; }
+
+  #guide {
+    background: #fff8e1;
+    border: 2px solid #ffd54f;
+    border-radius: 12px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    font-weight: bold;
+    min-height: 2.6em;
+  }
+  #stage {
+    position: relative;
+    background: #10202f;
+    border-radius: 12px;
+    overflow: hidden;
+    min-height: 200px;
+  }
+  #video { display: block; width: 100%; height: auto; }
+  #overlay {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  #startCover {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: #10202f;
+  }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+  button {
+    font: inherit;
+    font-weight: bold;
+    border: none;
+    border-radius: 12px;
+    padding: 10px 18px;
+    background: var(--main);
+    color: #fff;
+    cursor: pointer;
+  }
+  button:hover { background: var(--main-dark); }
+  button:disabled { background: #b7c4d1; cursor: not-allowed; }
+  button.big { font-size: 1.4rem; padding: 14px 28px; }
+  button.go { background: var(--accent); width: 100%; font-size: 1.5rem; padding: 14px; }
+  button.go:hover { background: #e07c00; }
+  button.go:disabled { background: #b7c4d1; }
+  button.stop { background: #d84343; }
+  button.sub { background: #e8f0f9; color: var(--main-dark); padding: 8px 14px; font-size: 0.9rem; }
+  button.sub:hover { background: #d5e2f0; }
+
+  .meter { text-align: center; padding: 6px 0; }
+  .meter .label { color: var(--sub); font-size: 0.95rem; }
+  .meter .value { font-size: 2.6rem; font-weight: bold; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .meter .value small { font-size: 1.1rem; font-weight: normal; margin-left: 4px; }
+  #resultBox {
+    border-radius: 12px;
+    background: #e8f6ee;
+    border: 2px solid var(--ok);
+    padding: 8px;
+    margin-top: 8px;
+    display: none;
+  }
+  #resultBox .value { color: var(--ok); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .conds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .conds label { font-size: 0.9rem; color: var(--sub); display: block; }
+  .conds input, select {
+    font: inherit; width: 100%;
+    padding: 6px 8px;
+    border: 2px solid var(--line);
+    border-radius: 8px;
+  }
+  select { width: auto; }
+  #graph { width: 100%; height: 110px; display: block; background: #f7fafd; border-radius: 8px; }
+
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+  th { background: #eaf2fb; font-size: 0.9rem; }
+  td.strong { font-weight: bold; font-size: 1.15rem; color: var(--main-dark); }
+  td button { padding: 2px 10px; font-size: 0.85rem; background: #e8f0f9; color: #a33; }
+  #empty { color: var(--sub); text-align: center; padding: 12px; }
+  details { margin-top: 8px; font-size: 0.95rem; }
+  details summary { cursor: pointer; color: var(--main-dark); font-weight: bold; }
+  details ul { margin: 6px 0; padding-left: 1.3em; }
+  input[type=range] { width: 100%; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ふりこタイマー</h1>
+  <p>カメラで ふりこが 1<ruby>往復<rt>おうふく</rt></ruby>する時間を はかろう</p>
+</header>
+
+<main>
+  <section class="card">
+    <div id="guide">① 「カメラをスタート」をおしてね。</div>
+    <div id="stage">
+      <video id="video" playsinline muted autoplay></video>
+      <canvas id="overlay"></canvas>
+      <div id="startCover"><button id="btnStart" class="big">📷 カメラをスタート</button></div>
+    </div>
+    <div class="row">
+      <button id="btnSwitch" class="sub" disabled>🔄 カメラを切りかえる</button>
+      <button id="btnRepick" class="sub" disabled>🤖 自動で見つけるに もどす</button>
+      <label style="font-size:0.9rem"><input type="checkbox" id="chkSound" checked> 音を出す</label>
+    </div>
+    <details>
+      <summary>うまくいかないときは</summary>
+      <ul>
+        <li>タブレットは 手で持たないで、つくえやスタンドに <b>しっかり 固定</b>しよう。</li>
+        <li>ふりこを <b>正面</b>から うつそう。ふりこが 左右に動いて見えるようにしてね。</li>
+        <li>ふりこの後ろで <b>人やものが 動かない</b>ようにしよう。動いているものを ふりこと まちがえてしまうよ。</li>
+        <li>ふらせた手は、すぐに 画面の外に 出そう。</li>
+        <li>黄緑色にぬられたところが「動いている」と 思われているところ、赤い丸が「おもり」だよ。</li>
+        <li>それでも だめなときは、画面の <b>おもりを タッチ</b>しよう。その色を 追いかけるやり方に 切りかわるよ。おもりに 色のついたシールをはると 見つけやすいよ。</li>
+      </ul>
+      <label>タッチしたときの 色のはんい(左:せまい ← → 右:広い)
+        <input type="range" id="rngTol" min="10" max="90" value="35">
+      </label>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>はかる</h2>
+    <div class="row" style="margin-top:0">
+      <span>はかる回数:</span>
+      <select id="selN">
+        <option value="5">5 往復</option>
+        <option value="10" selected>10 往復</option>
+        <option value="20">20 往復</option>
+      </select>
+    </div>
+    <div class="row">
+      <button id="btnMeasure" class="go" disabled>▶ はかる</button>
+    </div>
+    <div class="two">
+      <div class="meter">
+        <div class="label"><ruby>往復<rt>おうふく</rt></ruby>した回数</div>
+        <div class="value"><span id="count">0</span><small>/ <span id="countN">10</span> 回</small></div>
+      </div>
+      <div class="meter">
+        <div class="label">かかった時間</div>
+        <div class="value"><span id="elapsed">0.0</span><small>秒</small></div>
+      </div>
+    </div>
+    <div id="resultBox">
+      <div class="two">
+        <div class="meter">
+          <div class="label"><span id="resN">10</span> <ruby>往復<rt>おうふく</rt></ruby>の時間</div>
+          <div class="value"><span id="resTotal">-</span><small>秒</small></div>
+        </div>
+        <div class="meter">
+          <div class="label">1 <ruby>往復<rt>おうふく</rt></ruby>の時間</div>
+          <div class="value"><span id="resAvg">-</span><small>秒</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="meter" style="margin-top:8px">
+      <div class="label">いまの 1 <ruby>往復<rt>おうふく</rt></ruby>(1回ごとの時間)</div>
+      <div class="value" style="font-size:1.8rem"><span id="live">-</span><small>秒</small></div>
+    </div>
+    <div class="label" style="color:var(--sub);font-size:0.9rem">ふりこの動き(左右のいち)</div>
+    <canvas id="graph" width="600" height="160"></canvas>
+  </section>
+
+  <section class="card wide">
+    <h2>きろく</h2>
+    <div class="conds">
+      <div><label for="inLen">ふりこの長さ(cm)</label><input id="inLen" inputmode="decimal" placeholder="れい:50"></div>
+      <div><label for="inWeight">おもりの重さ(g)</label><input id="inWeight" inputmode="decimal" placeholder="れい:10"></div>
+      <div><label for="inAmp">ふれはば(°)</label><input id="inAmp" inputmode="decimal" placeholder="れい:20"></div>
+    </div>
+    <p style="margin:6px 0;font-size:0.9rem;color:var(--sub)">はかる前に じょうけんを 書いておくと、はかり終わったときに いっしょに きろくされるよ。</p>
+    <table>
+      <thead>
+        <tr>
+          <th>回</th><th>長さ(cm)</th><th>重さ(g)</th><th>ふれはば(°)</th>
+          <th>往復の数</th><th>かかった時間(秒)</th><th>1往復の時間(秒)</th><th></th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div id="empty">まだ きろくは ないよ。</div>
+    <div class="row">
+      <button id="btnCsv" class="sub">💾 表をファイルにほぞん(CSV)</button>
+      <button id="btnClear" class="sub">🗑 ぜんぶ消す</button>
+    </div>
+  </section>
+</main>
+
+<script>
+'use strict';
+
+/* ===== ふりこの往復を見つける部分(カメラとは別に動く計算だけの部品) ===== */
+//DETECTOR-BEGIN
+class SwingDetector {
+  constructor() { this.reset(); }
+  reset() {
+    this.s = [];            // {t: ミリ秒, x: 0〜1 の左右位置}
+    this.armed = false;
+    this.lastCross = null;
+    this.period = null;     // 直前の 1 往復の時間(ミリ秒)
+    this.center = null;
+    this.amp = 0;
+  }
+  // 位置を 1 つ追加する。左→右に中心を通りすぎた瞬間なら、その時刻(ミリ秒)を返す。
+  add(t, x) {
+    const s = this.s;
+    const prev = s.length ? s[s.length - 1] : null;
+    s.push({ t, x });
+    const win = Math.max(4000, (this.period || 0) * 1.5);
+    while (s.length && s[0].t < t - win) s.shift();
+    let mn = Infinity, mx = -Infinity;
+    for (const p of s) { if (p.x < mn) mn = p.x; if (p.x > mx) mx = p.x; }
+    this.center = (mn + mx) / 2;
+    this.amp = (mx - mn) / 2;
+    if (this.amp < SwingDetector.MIN_AMP || !prev) { this.armed = false; return null; }
+    if (x < this.center - 0.3 * this.amp) { this.armed = true; return null; }
+    if (this.armed && x >= this.center) {
+      this.armed = false;
+      let f = (x === prev.x) ? 1 : (this.center - prev.x) / (x - prev.x);
+      f = Math.min(1, Math.max(0, f));
+      const tc = prev.t + f * (t - prev.t);
+      if (this.lastCross !== null) {
+        const p = tc - this.lastCross;
+        this.period = (p > 200 && p < 15000) ? p : null;
+      }
+      this.lastCross = tc;
+      return tc;
+    }
+    return null;
+  }
+}
+SwingDetector.MIN_AMP = 0.015;
+
+// 動いているところを見つける。bg は「ふだんの背景」(各画素の中央値に近づく)。
+// d: RGBA 画像, m: しるし用 RGBA, rows: 行ごとの数。おもり(動いている部分の下のほう)の位置を返す。
+function detectMotion(d, bg, m, rows, W, H) {
+  const THR = 50;
+  rows.fill(0);
+  let gn = 0;
+  for (let y = 0, i = 0, j = 0; y < H; y++) {
+    let prevHit = false;
+    for (let x = 0; x < W; x++, i += 4, j += 3) {
+      const dr = d[i] - bg[j], dg = d[i + 1] - bg[j + 1], db = d[i + 2] - bg[j + 2];
+      if (dr > 1) bg[j]++; else if (dr < -1) bg[j]--;
+      if (dg > 1) bg[j + 1]++; else if (dg < -1) bg[j + 1]--;
+      if (db > 1) bg[j + 2]++; else if (db < -1) bg[j + 2]--;
+      const hit = Math.abs(dr) + Math.abs(dg) + Math.abs(db) > THR;
+      if (hit && prevHit) {
+        m[i] = 170; m[i + 1] = 255; m[i + 2] = 0; m[i + 3] = 170;
+        gn++; rows[y]++;
+      }
+      prevHit = hit;
+    }
+  }
+  if (gn < 6 || gn > W * H * 0.3) return null;   // 少なすぎ(止まっている)/多すぎ(カメラが動いた)
+  const edge = Math.max(1, gn * 0.05);
+  let yTop = 0, yBot = H - 1, c = 0;
+  for (c = 0; yTop < H; yTop++) { c += rows[yTop]; if (c >= edge) break; }
+  for (c = 0; yBot > 0; yBot--) { c += rows[yBot]; if (c >= edge) break; }
+  const yCut = Math.max(yTop, Math.floor(yBot - 0.4 * (yBot - yTop)));
+  let n = 0, sx = 0, sy = 0;
+  for (let y = yCut; y <= yBot; y++) {
+    for (let x = 0, i = y * W * 4 + 3; x < W; x++, i += 4) {
+      if (m[i]) { n++; sx += x; sy += y; }
+    }
+  }
+  return n ? { x: sx / n, y: sy / n } : null;
+}
+//DETECTOR-END
+
+/* ===== 画面の部品 ===== */
+const $ = id => document.getElementById(id);
+const video = $('video'), overlay = $('overlay'), octx = overlay.getContext('2d');
+const proc = document.createElement('canvas');
+const pctx = proc.getContext('2d', { willReadFrequently: true });
+const maskCv = document.createElement('canvas');
+const mctx = maskCv.getContext('2d');
+const graph = $('graph'), gctx = graph.getContext('2d');
+
+const PW = 192;             // 計算用の小さい画像のはば
+let PH = 144;
+let maskImg = null;
+let bg = null, bgReady = false, rowsBuf = null;
+
+let stream = null;
+let facing = 'environment';
+let target = null;          // {y, cb, cr} えらんだ色
+let pos = null;             // {x, y} 計算用画像の中でのおもりの位置
+let lostFrames = 0;
+let lostSince = null;
+const det = new SwingDetector();
+
+let mode = 'idle';          // idle | wait | measure
+let t0 = 0, count = 0, lastT = 0;
+let records = [];
+
+const GUIDE = {
+  start: '① 「カメラをスタート」をおしてね。',
+  auto: '② タブレットを 固定して、<b>ふりこを ふらせてね</b>。動いている おもりを 自動で 見つけるよ。',
+  autoReady: '③ ふりこを 見つけたよ! 「はかる」をおそう。(赤い丸が おもりから ずれるときは、画面の おもりを タッチしてね)',
+  autoLost: 'ふりこの動きが 見えなくなったよ。ふりこを ふらせて、もう一度「はかる」をおしてね。',
+  ready: '③ タッチした色で おもりを 追いかけるよ。ふりこを ふらせて、「はかる」をおそう。',
+  wait: 'じゅんび OK! ふりこが まん中を通ったら 自動でスタートするよ。',
+  measure: 'はかっているよ… タブレットを 動かさないでね。',
+  done: 'はかれたよ! 下の表に きろくしたよ。もう一度はかるときは「はかる」をおしてね。',
+  lost: 'おもりを 見うしなったよ。もう一度 おもりを タッチしてね。'
+};
+let curGuide = 'start';
+function guide(key) { if (key === curGuide) return; curGuide = key; $('guide').innerHTML = GUIDE[key]; }
+
+/* ===== 音 ===== */
+let actx = null;
+function beep(freq, dur) {
+  if (!$('chkSound').checked) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.15, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+    o.connect(g).connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + dur);
+  } catch (e) { /* 音が出せなくても続ける */ }
+}
+
+/* ===== カメラ ===== */
+async function startCamera() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    $('guide').textContent = 'このブラウザでは カメラが使えないよ。先生に聞いてみてね。(https か localhost で開く必要があります)';
+    return;
+  }
+  stopCamera();
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 } }
+    });
+  } catch (e) {
+    $('guide').textContent = 'カメラを 使えなかったよ。カメラを「きょか」してから、もう一度おしてね。';
+    return;
+  }
+  video.srcObject = stream;
+  await video.play().catch(() => {});
+  $('startCover').style.display = 'none';
+  $('btnSwitch').disabled = false;
+  clearTarget();
+  guide('auto');
+  startLoop();
+}
+function stopCamera() {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null;
+}
+function clearTarget() {
+  target = null; pos = null; lostFrames = 0; lostSince = null;
+  bgReady = false;
+  det.reset();
+  cancelMeasure();
+  $('btnMeasure').disabled = !stream;
+  $('btnRepick').disabled = true;
+  $('live').textContent = '-';
+}
+
+/* ===== 毎フレームの処理 ===== */
+let loopOn = false, useMedia = null, firstMedia = null, sameCount = 0, lastCur = -1;
+function startLoop() {
+  useMedia = null; firstMedia = null; sameCount = 0; lastT = 0;
+  if (loopOn) return;
+  loopOn = true;
+  if (video.requestVideoFrameCallback) {
+    const cb = (now, meta) => {
+      // カメラ映像についている時刻を使う(使えないブラウザでは画面の時刻)
+      if (useMedia === null) {
+        if (firstMedia === null) firstMedia = meta.mediaTime;
+        else if (meta.mediaTime !== firstMedia) useMedia = true;
+        else if (++sameCount > 5) useMedia = false;
+      }
+      if (useMedia !== null) onFrame(useMedia ? meta.mediaTime * 1000 : now);
+      video.requestVideoFrameCallback(cb);
+    };
+    video.requestVideoFrameCallback(cb);
+  } else {
+    const cb = () => {
+      if (video.currentTime !== lastCur) { lastCur = video.currentTime; onFrame(performance.now()); }
+      requestAnimationFrame(cb);
+    };
+    requestAnimationFrame(cb);
+  }
+}
+
+function setupSizes() {
+  const vw = video.videoWidth, vh = video.videoHeight;
+  const ph = Math.max(1, Math.round(PW * vh / vw));
+  if (proc.width !== PW || proc.height !== ph) {
+    PH = ph;
+    proc.width = maskCv.width = PW;
+    proc.height = maskCv.height = PH;
+    maskImg = mctx.createImageData(PW, PH);
+    bg = new Float32Array(PW * PH * 3); bgReady = false;
+    rowsBuf = new Uint16Array(PH);
+    overlay.width = 640;
+    overlay.height = Math.round(640 * vh / vw);
+  }
+}
+
+function onFrame(t) {
+  if (!stream || !video.videoWidth) return;
+  if (t <= lastT) { if (lastT - t > 1000) lastT = 0; else return; }
+  lastT = t;
+  setupSizes();
+  pctx.drawImage(video, 0, 0, PW, PH);
+  octx.clearRect(0, 0, overlay.width, overlay.height);
+
+  const d = pctx.getImageData(0, 0, PW, PH).data;
+  const m = maskImg.data;
+  m.fill(0);
+  let found = false;
+  if (!target) {
+    // 自動:動いているところを さがす
+    if (!bgReady) {
+      for (let i = 0, j = 0; i < d.length; i += 4, j += 3) { bg[j] = d[i]; bg[j + 1] = d[i + 1]; bg[j + 2] = d[i + 2]; }
+      bgReady = true;
+      return;
+    }
+    const p = detectMotion(d, bg, m, rowsBuf, PW, PH);
+    if (p) { pos = p; found = true; }
+  } else {
+    // タッチ:えらんだ色を さがす
+  const tol = +$('rngTol').value, tol2 = tol * tol;
+  const wx = PW * 0.22, wy = PH * 0.22;
+  let n = 0, sx = 0, sy = 0, gn = 0, gx = 0, gy = 0;
+  for (let y = 0, i = 0; y < PH; y++) {
+    for (let x = 0; x < PW; x++, i += 4) {
+      const r = d[i], g = d[i + 1], b = d[i + 2];
+      const Y = 0.299 * r + 0.587 * g + 0.114 * b;
+      const dcb = (b - Y) * 0.564 - target.cb, dcr = (r - Y) * 0.713 - target.cr, dy = (Y - target.y) * 0.5;
+      if (dcb * dcb + dcr * dcr + dy * dy < tol2) {
+        m[i] = 170; m[i + 1] = 255; m[i + 2] = 0; m[i + 3] = 170;
+        gn++; gx += x; gy += y;
+        if (Math.abs(x - pos.x) < wx && Math.abs(y - pos.y) < wy) { n++; sx += x; sy += y; }
+      }
+    }
+  }
+  const MIN = 4;
+  if (n >= MIN) { pos = { x: sx / n, y: sy / n }; found = true; lostFrames = 0; }
+  else if (++lostFrames > 8 && gn >= MIN) { pos = { x: gx / gn, y: gy / gn }; found = true; }
+  }
+
+  // 画面にしるしをかく
+  mctx.putImageData(maskImg, 0, 0);
+  octx.imageSmoothingEnabled = false;
+  octx.drawImage(maskCv, 0, 0, overlay.width, overlay.height);
+  const k = overlay.width / PW;
+  if (found) {
+    octx.strokeStyle = '#ff3d00'; octx.lineWidth = 4;
+    octx.beginPath(); octx.arc((pos.x + 0.5) * k, (pos.y + 0.5) * k, 22, 0, Math.PI * 2); octx.stroke();
+  }
+
+  if (!found) {
+    if (lostSince === null) lostSince = t;
+    if (t - lostSince > (target ? 1500 : 3000)) {
+      if (mode !== 'idle') { cancelMeasure(); beep(220, 0.4); guide(target ? 'lost' : 'autoLost'); }
+      else if (target) guide('lost');
+      else if (curGuide === 'autoReady') guide('auto');
+    }
+    return;
+  }
+  if (lostSince !== null) {
+    if (target && t - lostSince > 1500 && mode === 'idle') guide('ready');
+    lostSince = null;
+  }
+
+  const cross = det.add(t, pos.x / PW);
+  if (det.amp >= SwingDetector.MIN_AMP) {
+    octx.strokeStyle = 'rgba(255,255,255,0.8)'; octx.lineWidth = 2; octx.setLineDash([8, 8]);
+    octx.beginPath(); octx.moveTo(det.center * overlay.width, 0); octx.lineTo(det.center * overlay.width, overlay.height); octx.stroke();
+    octx.setLineDash([]);
+  }
+  if (cross !== null) onCross(cross);
+  if (mode === 'measure') $('elapsed').textContent = Math.max(0, (t - t0) / 1000).toFixed(1);
+  const fresh = det.period && det.lastCross !== null && t - det.lastCross < det.period * 2;
+  $('live').textContent = fresh ? (det.period / 1000).toFixed(2) : '-';
+  if (!target && fresh && mode === 'idle' && (curGuide === 'auto' || curGuide === 'autoLost')) guide('autoReady');
+  drawGraph(t);
+}
+
+function drawGraph(t) {
+  const w = graph.width, h = graph.height, span = 4000;
+  gctx.clearRect(0, 0, w, h);
+  gctx.strokeStyle = '#c9d8e8'; gctx.lineWidth = 1;
+  gctx.beginPath(); gctx.moveTo(0, h / 2); gctx.lineTo(w, h / 2); gctx.stroke();
+  if (det.s.length < 2 || det.amp < SwingDetector.MIN_AMP) return;
+  const scale = (h * 0.42) / det.amp;
+  gctx.strokeStyle = '#1976d2'; gctx.lineWidth = 3; gctx.lineJoin = 'round';
+  gctx.beginPath();
+  det.s.forEach((p, i) => {
+    const x = w - (t - p.t) / span * w, y = h / 2 - (p.x - det.center) * scale;
+    if (i) gctx.lineTo(x, y); else gctx.moveTo(x, y);
+  });
+  gctx.stroke();
+}
+
+/* ===== はかる ===== */
+function onCross(tc) {
+  if (mode === 'wait') {
+    mode = 'measure'; t0 = tc; count = 0;
+    $('count').textContent = '0';
+    guide('measure');
+    beep(880, 0.12);
+  } else if (mode === 'measure') {
+    count++;
+    $('count').textContent = count;
+    const N = +$('selN').value;
+    if (count >= N) finish(tc - t0, N); else beep(660, 0.08);
+  }
+}
+function beginMeasure() {
+  mode = 'wait'; count = 0;
+  $('count').textContent = '0';
+  $('elapsed').textContent = '0.0';
+  $('resultBox').style.display = 'none';
+  $('btnMeasure').textContent = '■ やめる';
+  $('btnMeasure').classList.add('stop');
+  $('selN').disabled = true;
+  guide('wait');
+}
+function cancelMeasure() {
+  mode = 'idle';
+  $('btnMeasure').textContent = '▶ はかる';
+  $('btnMeasure').classList.remove('stop');
+  $('selN').disabled = false;
+}
+function finish(totalMs, N) {
+  cancelMeasure();
+  const total = totalMs / 1000, avg = total / N;
+  $('elapsed').textContent = total.toFixed(1);
+  $('resN').textContent = N;
+  $('resTotal').textContent = total.toFixed(2);
+  $('resAvg').textContent = avg.toFixed(2);
+  $('resultBox').style.display = 'block';
+  guide('done');
+  beep(1040, 0.5);
+  records.push({
+    len: $('inLen').value.trim(), weight: $('inWeight').value.trim(), amp: $('inAmp').value.trim(),
+    n: N, total: total.toFixed(2), avg: avg.toFixed(2)
+  });
+  saveRecords(); renderRecords();
+}
+
+/* ===== きろく ===== */
+function saveRecords() { try { localStorage.setItem('furiko-records', JSON.stringify(records)); } catch (e) {} }
+function loadRecords() {
+  try { records = JSON.parse(localStorage.getItem('furiko-records')) || []; } catch (e) { records = []; }
+  if (!Array.isArray(records)) records = [];
+}
+function renderRecords() {
+  const tb = $('rows');
+  tb.textContent = '';
+  records.forEach((r, i) => {
+    const tr = document.createElement('tr');
+    [i + 1, r.len || '-', r.weight || '-', r.amp || '-', r.n, r.total, r.avg].forEach((v, j) => {
+      const td = document.createElement('td');
+      td.textContent = v;
+      if (j === 6) td.className = 'strong';
+      tr.appendChild(td);
+    });
+    const td = document.createElement('td'), b = document.createElement('button');
+    b.textContent = '消す';
+    b.onclick = () => { records.splice(i, 1); saveRecords(); renderRecords(); };
+    td.appendChild(b); tr.appendChild(td);
+    tb.appendChild(tr);
+  });
+  $('empty').style.display = records.length ? 'none' : 'block';
+}
+function downloadCsv() {
+  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const lines = [['回', 'ふりこの長さ(cm)', 'おもりの重さ(g)', 'ふれはば(°)', '往復の数', 'かかった時間(秒)', '1往復の時間(秒)']]
+    .concat(records.map((r, i) => [i + 1, r.len, r.weight, r.amp, r.n, r.total, r.avg]))
+    .map(row => row.map(q).join(','));
+  const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'furiko.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ===== ボタンなど ===== */
+$('btnStart').onclick = () => { beep(1, 0.01); startCamera(); };
+$('btnSwitch').onclick = () => { facing = facing === 'environment' ? 'user' : 'environment'; startCamera(); };
+$('btnRepick').onclick = () => { clearTarget(); guide('auto'); };
+$('btnMeasure').onclick = () => { if (mode === 'idle') beginMeasure(); else { cancelMeasure(); guide(target ? 'ready' : 'auto'); } };
+$('selN').onchange = () => { $('countN').textContent = $('selN').value; };
+$('btnCsv').onclick = downloadCsv;
+$('btnClear').onclick = () => {
+  if (!records.length) return;
+  if ($('btnClear').dataset.sure) {
+    records = []; saveRecords(); renderRecords();
+    delete $('btnClear').dataset.sure; $('btnClear').textContent = '🗑 ぜんぶ消す';
+  } else {
+    $('btnClear').dataset.sure = '1'; $('btnClear').textContent = 'ほんとうに消す? もう一度おす';
+    setTimeout(() => { delete $('btnClear').dataset.sure; $('btnClear').textContent = '🗑 ぜんぶ消す'; }, 3000);
+  }
+};
+
+// おもりをタッチして色をおぼえる
+overlay.addEventListener('pointerdown', e => {
+  if (!stream || !video.videoWidth) return;
+  setupSizes();
+  const r = overlay.getBoundingClientRect();
+  const px = Math.min(PW - 1, Math.max(0, Math.floor((e.clientX - r.left) / r.width * PW)));
+  const py = Math.min(PH - 1, Math.max(0, Math.floor((e.clientY - r.top) / r.height * PH)));
+  pctx.drawImage(video, 0, 0, PW, PH);
+  const x0 = Math.max(0, px - 2), y0 = Math.max(0, py - 2);
+  const w = Math.min(PW, px + 3) - x0, h = Math.min(PH, py + 3) - y0;
+  const d = pctx.getImageData(x0, y0, w, h).data;
+  let R = 0, G = 0, B = 0;
+  for (let i = 0; i < d.length; i += 4) { R += d[i]; G += d[i + 1]; B += d[i + 2]; }
+  const cnt = d.length / 4; R /= cnt; G /= cnt; B /= cnt;
+  const Y = 0.299 * R + 0.587 * G + 0.114 * B;
+  target = { y: Y, cb: (B - Y) * 0.564, cr: (R - Y) * 0.713 };
+  pos = { x: px, y: py };
+  lostFrames = 0; lostSince = null;
+  det.reset();
+  cancelMeasure();
+  $('btnMeasure').disabled = false;
+  $('btnRepick').disabled = false;
+  guide('ready');
+  beep(880, 0.08);
+});
+
+loadRecords();
+renderRecords();
+</script>
+</body>
+</html>
