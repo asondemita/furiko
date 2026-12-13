@@ -145,12 +145,12 @@
 <body>
 <header>
   <h1>ふりこタイマー</h1>
-  <p>カメラで ふりこが 1<ruby>往復<rt>おうふく</rt></ruby>する時間を はかろう</p>
+  <p>カメラで、ふりこが1<ruby>往復<rt>おうふく</rt></ruby>する時間を計ろう</p>
 </header>
 
 <main>
   <section class="card">
-    <div id="guide">① 「カメラをスタート」をおしてね。</div>
+    <div id="guide">① 「カメラをスタート」をおそう。</div>
     <div id="stage">
       <video id="video" playsinline muted autoplay></video>
       <canvas id="overlay"></canvas>
@@ -158,29 +158,29 @@
     </div>
     <div class="row">
       <button id="btnSwitch" class="sub" disabled>🔄 カメラを切りかえる</button>
-      <button id="btnRepick" class="sub" disabled>🤖 自動で見つけるに もどす</button>
+      <button id="btnRepick" class="sub" disabled>🤖 自動で見つける方法にもどす</button>
       <label style="font-size:0.9rem"><input type="checkbox" id="chkSound" checked> 音を出す</label>
     </div>
     <details>
       <summary>うまくいかないときは</summary>
       <ul>
-        <li>タブレットは 手で持たないで、つくえやスタンドに <b>しっかり 固定</b>しよう。</li>
-        <li>ふりこを <b>正面</b>から うつそう。ふりこが 左右に動いて見えるようにしてね。</li>
-        <li>ふりこの後ろで <b>人やものが 動かない</b>ようにしよう。動いているものを ふりこと まちがえてしまうよ。</li>
-        <li>ふらせた手は、すぐに 画面の外に 出そう。</li>
-        <li>黄緑色にぬられたところが「動いている」と 思われているところ、赤い丸が「おもり」だよ。</li>
-        <li>それでも だめなときは、画面の <b>おもりを タッチ</b>しよう。その色を 追いかけるやり方に 切りかわるよ。おもりに 色のついたシールをはると 見つけやすいよ。</li>
+        <li>タブレットは手で持たないで、つくえやスタンドに<b>しっかり固定</b>しよう。</li>
+        <li>ふりこを<b>正面</b>からうつそう。ふりこが左右に動いて見えるようにしよう。</li>
+        <li>ふりこの後ろで<b>人や物が動かない</b>ようにしよう。動いている物を、ふりことまちがえてしまうよ。</li>
+        <li>ふりこから放した手は、すぐに画面の外に出そう。</li>
+        <li>黄緑色の部分が「動いている」と判定された所、赤い丸が「おもり」の位置だよ。</li>
+        <li>それでもうまくいかないときは、画面の<b>おもりをタッチ</b>しよう。その色を追いかける方法に切りかわるよ。おもりに色のついたシールをはると見つけやすいよ。</li>
       </ul>
-      <label>タッチしたときの 色のはんい(左:せまい ← → 右:広い)
+      <label>タッチしたときの色のはんい(左:せまい ← → 右:広い)
         <input type="range" id="rngTol" min="10" max="90" value="35">
       </label>
     </details>
   </section>
 
   <section class="card">
-    <h2>はかる</h2>
+    <h2>計る</h2>
     <div class="row" style="margin-top:0">
-      <span>はかる回数:</span>
+      <span>計る回数:</span>
       <select id="selN">
         <option value="5">5 往復</option>
         <option value="10" selected>10 往復</option>
@@ -188,7 +188,7 @@
       </select>
     </div>
     <div class="row">
-      <button id="btnMeasure" class="go" disabled>▶ はかる</button>
+      <button id="btnMeasure" class="go" disabled>▶ 計る</button>
     </div>
     <div class="two">
       <div class="meter">
@@ -213,21 +213,21 @@
       </div>
     </div>
     <div class="meter" style="margin-top:8px">
-      <div class="label">いまの 1 <ruby>往復<rt>おうふく</rt></ruby>(1回ごとの時間)</div>
+      <div class="label">今の 1 <ruby>往復<rt>おうふく</rt></ruby>(1回ごとの時間)</div>
       <div class="value" style="font-size:1.8rem"><span id="live">-</span><small>秒</small></div>
     </div>
-    <div class="label" style="color:var(--sub);font-size:0.9rem">ふりこの動き(左右のいち)</div>
+    <div class="label" style="color:var(--sub);font-size:0.9rem">ふりこの動き(左右の位置)</div>
     <canvas id="graph" width="600" height="160"></canvas>
   </section>
 
   <section class="card wide">
-    <h2>きろく</h2>
+    <h2>記録</h2>
     <div class="conds">
-      <div><label for="inLen">ふりこの長さ(cm)</label><input id="inLen" inputmode="decimal" placeholder="れい:50"></div>
-      <div><label for="inWeight">おもりの重さ(g)</label><input id="inWeight" inputmode="decimal" placeholder="れい:10"></div>
-      <div><label for="inAmp">ふれはば(°)</label><input id="inAmp" inputmode="decimal" placeholder="れい:20"></div>
+      <div><label for="inLen">ふりこの長さ(cm)</label><input id="inLen" inputmode="decimal" placeholder="例:50"></div>
+      <div><label for="inWeight">おもりの重さ(g)</label><input id="inWeight" inputmode="decimal" placeholder="例:10"></div>
+      <div><label for="inAmp">ふれはば(°)</label><input id="inAmp" inputmode="decimal" placeholder="例:20"></div>
     </div>
-    <p style="margin:6px 0;font-size:0.9rem;color:var(--sub)">はかる前に じょうけんを 書いておくと、はかり終わったときに いっしょに きろくされるよ。</p>
+    <p style="margin:6px 0;font-size:0.9rem;color:var(--sub)">計る前に<ruby>条件<rt>じょうけん</rt></ruby>を書いておくと、計り終わったときにいっしょに記録されるよ。</p>
     <table>
       <thead>
         <tr>
@@ -237,10 +237,10 @@
       </thead>
       <tbody id="rows"></tbody>
     </table>
-    <div id="empty">まだ きろくは ないよ。</div>
+    <div id="empty">まだ記録はないよ。</div>
     <div class="row">
-      <button id="btnCsv" class="sub">💾 表をファイルにほぞん(CSV)</button>
-      <button id="btnClear" class="sub">🗑 ぜんぶ消す</button>
+      <button id="btnCsv" class="sub">💾 表をファイルに<ruby>保存<rt>ほぞん</rt></ruby>(CSV)</button>
+      <button id="btnClear" class="sub">🗑 全部消す</button>
     </div>
   </section>
 </main>
@@ -354,15 +354,15 @@ let t0 = 0, count = 0, lastT = 0;
 let records = [];
 
 const GUIDE = {
-  start: '① 「カメラをスタート」をおしてね。',
-  auto: '② タブレットを 固定して、<b>ふりこを ふらせてね</b>。動いている おもりを 自動で 見つけるよ。',
-  autoReady: '③ ふりこを 見つけたよ! 「はかる」をおそう。(赤い丸が おもりから ずれるときは、画面の おもりを タッチしてね)',
-  autoLost: 'ふりこの動きが 見えなくなったよ。ふりこを ふらせて、もう一度「はかる」をおしてね。',
-  ready: '③ タッチした色で おもりを 追いかけるよ。ふりこを ふらせて、「はかる」をおそう。',
-  wait: 'じゅんび OK! ふりこが まん中を通ったら 自動でスタートするよ。',
-  measure: 'はかっているよ… タブレットを 動かさないでね。',
-  done: 'はかれたよ! 下の表に きろくしたよ。もう一度はかるときは「はかる」をおしてね。',
-  lost: 'おもりを 見うしなったよ。もう一度 おもりを タッチしてね。'
+  start: '① 「カメラをスタート」をおそう。',
+  auto: '② タブレットを固定して、<b>ふりこをふらせよう</b>。動いているおもりを自動で見つけるよ。',
+  autoReady: '③ ふりこを見つけたよ!「計る」をおそう。(赤い丸がおもりからずれるときは、画面のおもりをタッチしよう)',
+  autoLost: 'ふりこの動きが見えなくなったよ。ふりこをふらせて、もう一度「計る」をおそう。',
+  ready: '③ タッチした色でおもりを追いかけるよ。ふりこをふらせて、「計る」をおそう。',
+  wait: '<ruby>準備<rt>じゅんび</rt></ruby>OK!ふりこが真ん中を通ったら、自動でスタートするよ。',
+  measure: '計っているよ… タブレットを動かさないでね。',
+  done: '計れたよ!下の表に記録したよ。もう一度計るときは「計る」をおそう。',
+  lost: 'おもりを見失ったよ。もう一度おもりをタッチしよう。'
 };
 let curGuide = 'start';
 function guide(key) { if (key === curGuide) return; curGuide = key; $('guide').innerHTML = GUIDE[key]; }
@@ -386,7 +386,7 @@ function beep(freq, dur) {
 /* ===== カメラ ===== */
 async function startCamera() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    $('guide').textContent = 'このブラウザでは カメラが使えないよ。先生に聞いてみてね。(https か localhost で開く必要があります)';
+    $('guide').textContent = 'このブラウザではカメラが使えないよ。先生に聞いてみよう。(https か localhost で開く必要があります)';
     return;
   }
   stopCamera();
@@ -396,7 +396,7 @@ async function startCamera() {
       video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 } }
     });
   } catch (e) {
-    $('guide').textContent = 'カメラを 使えなかったよ。カメラを「きょか」してから、もう一度おしてね。';
+    $('guide').textContent = 'カメラを使えなかったよ。カメラの使用を「許可」してから、もう一度おそう。';
     return;
   }
   video.srcObject = stream;
@@ -586,7 +586,7 @@ function beginMeasure() {
 }
 function cancelMeasure() {
   mode = 'idle';
-  $('btnMeasure').textContent = '▶ はかる';
+  $('btnMeasure').textContent = '▶ 計る';
   $('btnMeasure').classList.remove('stop');
   $('selN').disabled = false;
 }
@@ -656,10 +656,10 @@ $('btnClear').onclick = () => {
   if (!records.length) return;
   if ($('btnClear').dataset.sure) {
     records = []; saveRecords(); renderRecords();
-    delete $('btnClear').dataset.sure; $('btnClear').textContent = '🗑 ぜんぶ消す';
+    delete $('btnClear').dataset.sure; $('btnClear').textContent = '🗑 全部消す';
   } else {
-    $('btnClear').dataset.sure = '1'; $('btnClear').textContent = 'ほんとうに消す? もう一度おす';
-    setTimeout(() => { delete $('btnClear').dataset.sure; $('btnClear').textContent = '🗑 ぜんぶ消す'; }, 3000);
+    $('btnClear').dataset.sure = '1'; $('btnClear').textContent = '本当に消す? もう一度おす';
+    setTimeout(() => { delete $('btnClear').dataset.sure; $('btnClear').textContent = '🗑 全部消す'; }, 3000);
   }
 };
 
